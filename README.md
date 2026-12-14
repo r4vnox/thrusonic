@@ -1,9 +1,9 @@
 
-ThruSonic
+## ThruSonic
 
 ThruSonic; internet, Wi-Fi veya Bluetooth gibi standart ağ bağlantılarına ihtiyaç duymadan, iki Linux bilgisayar arasında ses dalgaları üzerinden veri aktarımı sağlayan C tabanlı bir araçtır. Temel amacı, yüksek frekanslı (ultrasonik) sesleri kullanarak gizli ve izole bir veri transferi gerçekleştirmektir.
 
-Nasıl Çalışır?
+## Nasıl Çalışır?
 
 Sistem, veriyi sese dönüştüren bir verici ve bu sesi tekrar veriye çeviren bir alıcı mantığıyla çalışır:
 • Verici (tsonic-send): Gönderilmek istenen dosyayı ikili (binary) formata çevirir. Frekans Kaydırmalı Anahtarlama (FSK) yöntemini kullanarak 0 bitlerini düşük, 1 bitlerini ise yüksek frekanslı ses sinyallerine dönüştürür ve Linux ALSA altyapısı üzerinden hoparlörden yayınlar.
@@ -38,19 +38,19 @@ head -c 32 /dev/urandom > binary_test.bin
 cmp binary_test.bin cikti.bin
 Kodu dikkatli kullanın.
 
-Geliştirme Durumu ve Yol Haritası
+## Geliştirme Durumu ve Yol Haritası
 
-Tamamlananlar:
+## Tamamlananlar:
 • Proje altyapısı ve Git kurulumu
 • Binary encoder modülü (encoder.c)
 • ALSA üzerinden FSK ses üretimi (generator.c)
 • Mikrofon kayıt ve FFT analiz modülleri
 • Preamble senkronizasyonu (0xD5 sync byte) ve SECDED(13,8) hata düzeltme algoritması
 • Temel metin transferi testleri
-Üzerinde Çalışılanlar:
+## Üzerinde Çalışılanlar:
 • Ortam gürültüsüne göre otomatik ayarlanan adaptif eşik (threshold) değeri
 • Binary dosya aktarım hızının ve kararlılığının iyileştirilmesi
-Gelecek Planları:
+## Gelecek Planları:
 • Harici donanımlarla 18 kHz / 19 kHz ultrasonik testlerin tamamlanması
 • Daha güçlü hata düzeltme için Reed-Solomon algoritmasının entegrasyonu
 • Sadece hedef frekansları geçiren bandpass filtre eklenmesi
