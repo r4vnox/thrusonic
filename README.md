@@ -1,99 +1,59 @@
-# ThruSonic 🦈🔊
 
-İnternet, Wi-Fi veya Bluetooth bağlantısı olmadan, iki Linux bilgisayar arasında
-yüksek frekanslı (ultrasonik) ses dalgalarını kullanarak gizli ve güvenli veri
-transferi sağlayan C tabanlı bir "Data-over-Sound" aracı.
+ThruSonic
 
-## 🚀 Nasıl Çalışır?
+ThruSonic; internet, Wi-Fi veya Bluetooth gibi standart ağ bağlantılarına ihtiyaç duymadan, iki Linux bilgisayar arasında ses dalgaları üzerinden veri aktarımı sağlayan C tabanlı bir araçtır. Temel amacı, yüksek frekanslı (ultrasonik) sesleri kullanarak gizli ve izole bir veri transferi gerçekleştirmektir.
 
-- **Verici (`tsonic-send`):** Gönderilmek istenen dosyayı binary (0-1) formatına
-  çevirir. Frekans Kaydırmalı Anahtarlama (FSK) yöntemiyle 0'ları düşük frekansa,
-  1'leri yüksek frekansa dönüştürür ve Linux ALSA altyapısı ile hoparlörden yayınlar.
-- **Alıcı (`tsonic-recv`):** Mikrofon dan ortam sesini dinler, Hızlı Fourier
-  Dönüşümü (FFT) algoritmalarını kullanarak anlık frekans analizi yapar. Gelen
-  frekansları tekrar binary koda ve ardından orijinal dosyaya dönüştürür.
+Nasıl Çalışır?
 
+Sistem, veriyi sese dönüştüren bir verici ve bu sesi tekrar veriye çeviren bir alıcı mantığıyla çalışır:
+• Verici (tsonic-send): Gönderilmek istenen dosyayı ikili (binary) formata çevirir. Frekans Kaydırmalı Anahtarlama (FSK) yöntemini kullanarak 0 bitlerini düşük, 1 bitlerini ise yüksek frekanslı ses sinyallerine dönüştürür ve Linux ALSA altyapısı üzerinden hoparlörden yayınlar.
+• Alıcı (tsonic-recv): Ortam sesini mikrofon aracılığıyla dinler. Hızlı Fourier Dönüşümü (FFT) algoritmaları kullanarak sinyallerin anlık frekans analizini yapar, yakaladığı frekansları tekrar ikili koda ve Ardından orijinal dosyaya dönuuştürür.
 
+# Proje Yapısı
 
+• tsonic-send.c – FSK verici (dosyayı ses sinyallerine dönüştürüp yayınlar)
+• tsonic-recv.c – FSK alıcı (kaydedilen sesi analiz edip dosyaya çevirir)
+• tsonic-rec.c – Mikrofon üzerinden ham ses kaydı alan modül
+• tsonic-fft.c – FFT frekans analizi test modülü
+• encoder.c – Dosyaları ikili (binary) formata çeviren modül
+• generator.c – 440 Hz test sinyali üreteciı
 
+Kurulum ve Kullanım
 
-## 🔬 Ultrasonik Mod Hakkında
-
-Projenin hedefi **18.000 Hz (0 biti)** ve **19.000 Hz (1 biti)** ultrasonik
-frekanslardir. Ancak testlerde kullanılan dizustü bilgisayarların **dahili
-mikrofonları ve hoparlörleri** bu frekanslarda yeterli performansı
-**GÖSTERMEMİŞTİR.** Bu bir **donanım sınırıdır**, yazılım hatasıı değildir.
-
-### Ultrasonik İçin Ne Gerekli?
-- **Harici USB mikrofon** (20kHz'e kadar düz frekans tepkisi)
-- **Harici hoparlör** (tweeter'lı sistem)
-- `FREQ_0 = 18000`, `FREQ_1 = 19000` yapmak yeterlidir.
-
-
-
-
-## 📁 Proje Dosyaları
-
-| Dosya | Açıklama |
-|-------|----------|
-| `tsonic-send.c` | FSK verici (dosyayı sesle gönderir) |
-| `tsonic-recv.c` | FSK alıcı (sesi analiz edip dosyaya çevirir) |
-| `tsonic-rec.c` | Mikrofon kayıt modülü |
-| `tsonic-fft.c` | FFT analiz modülü (test) |
-| `encoder.c` | Binary encoder |
-| `generator.c` | 440 Hz test sinyali üreteci |
-
-
-
-
-
-## 🛠️ Derleme ve Kullanım (Şuanlık)
-
-```bash
-# Derleme
+Projeyi derlemek ve temel testleri çalıştırmak için terminalde şu adımları izleyebilirsiniz:
+bash
+# Derleme işlemi
 gcc tsonic-send.c -o tsonic-send -lasound -lm
 gcc tsonic-recv.c -o tsonic-recv -lfftw3 -lm
 gcc tsonic-rec.c -o tsonic-rec -lasound
 
-# Text Transferi Testi
+# Metin transferi testi
 echo "Merhaba ThruSonic!" > test_mesaj.txt
 ./tsonic-rec & sleep 2 && ./tsonic-send test_mesaj.txt && sleep 2 && ./tsonic-recv recorded.raw cikti.txt
 cat cikti.txt
 
-# Binary Transferi Testi
+# Binary dosya transferi testi
 head -c 32 /dev/urandom > binary_test.bin
 ./tsonic-rec & sleep 2 && ./tsonic-send binary_test.bin && sleep 2 && ./tsonic-recv recorded.raw cikti.bin
 cmp binary_test.bin cikti.bin
+Kodu dikkatli kullanın.
 
-```
+Geliştirme Durumu ve Yol Haritası
 
-
-
-
-## 📌 Yapılacaklar (TODO)
-
-### ✅ Tamamlananlar
-- [x] Proje temeli, Git ve GitHub kurulumu
-- [x] Binary encoder modülü (`encoder.c`)
-- [x] ALSA ile FSK ses üretimi (`generator.c`)
-- [x] Mikrofon kayıt modülü (`tsonic-rec.c`)
-- [x] FFT frekans analizi (`tsonic-fft.c`)
-- [x] Preamble senkronizasyonu (`0xD5` sync byte)
-- [x] SECDED(13,8) hata düzeltme kodu
-- [x] Text transferi başarılı ("Merhaba ThruSonic!")
-
-### 🚧 Devam Edenler
-- [ ] Adaptif threshold (ortam gürültüsüne göre otomatik ayar)
-- [ ] Binary dosya transferi optimizasyonu
-
-### ⏳ Planlananlar
-- [ ] Harici USB mikrofon ile ultrasonik mod testi (18kHz/19kHz)
-- [ ] Reed-Solomon hata düzeltme (SECDED'den daha güçlü , bakılacak)
-- [ ] Bandpass filtre (sadece hedef frekansları geçirme)
-- [ ] Gerçek zamanlı (real-time) transfer modu
-- [ ] GUI (Grafik Arayüz) geliştirme
-- [ ] Çoklu dosya transferi desteği
-- [ ] Şifreleme (AES) desteği
-
-
+Tamamlananlar:
+• Proje altyapısı ve Git kurulumu
+• Binary encoder modülü (encoder.c)
+• ALSA üzerinden FSK ses üretimi (generator.c)
+• Mikrofon kayıt ve FFT analiz modülleri
+• Preamble senkronizasyonu (0xD5 sync byte) ve SECDED(13,8) hata düzeltme algoritması
+• Temel metin transferi testleri
+Üzerinde Çalışılanlar:
+• Ortam gürültüsüne göre otomatik ayarlanan adaptif eşik (threshold) değeri
+• Binary dosya aktarım hızının ve kararlılığının iyileştirilmesi
+Gelecek Planları:
+• Harici donanımlarla 18 kHz / 19 kHz ultrasonik testlerin tamamlanması
+• Daha güçlü hata düzeltme için Reed-Solomon algoritmasının entegrasyonu
+• Sadece hedef frekansları geçiren bandpass filtre eklenmesi
+• Kayıt beklemeden anlık (real-time) veri aktarımı
+• Çoklu dosya transferi, AES şifreleme ve basit bir grafik arayüz (GUI)
 
